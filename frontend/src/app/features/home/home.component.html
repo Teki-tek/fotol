@@ -1,0 +1,161 @@
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <h1 class="hero-title">FOTOL JAY</h1>
+    <p class="hero-subtitle">Vente en ligne authentique avec photos garanties</p>
+
+    <!-- Barre de recherche -->
+    <div class="search-container">
+      <div class="search-input-wrapper">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Rechercher un produit..."
+          (input)="onSearch($event)"
+        >
+      </div>
+      <button class="search-btn" (click)="goToAllProducts()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Tous les produits
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Statistiques -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">{{ stats.totalProducts }}</div>
+        <div class="stat-label">Produits disponibles</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ stats.vipProducts }}</div>
+        <div class="stat-label">Produits VIP</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ stats.totalViews }}</div>
+        <div class="stat-label">Vues totales</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Produits VIP Section -->
+<section class="vip-section" *ngIf="vipProducts.length > 0">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Produits VIP</h2>
+      <span class="section-count">{{ vipProducts.length }} produit(s) trouvé(s)</span>
+    </div>
+
+    <div class="products-grid">
+      <div class="product-card vip-card" *ngFor="let product of vipProducts">
+        <div class="product-badge vip-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor"/>
+          </svg>
+          VIP
+        </div>
+
+        <div class="product-image">
+           <img [src]="getMainPhotoUrl(product)" [alt]="product.titre" loading="lazy">
+           <div class="product-overlay">
+             <div class="view-count">
+               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                 <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="2"/>
+                 <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+               </svg>
+               {{ product.vues || 0 }}
+             </div>
+           </div>
+         </div>
+
+         <div class="product-info">
+           <h3 class="product-title">{{ product.titre }}</h3>
+           <p class="product-location">
+             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+               <path d="M21 10C21 17 12 23 12 23S3 17 3 10C3 5.029 7.029 1 12 1S21 5.029 21 10Z" stroke="currentColor" stroke-width="2"/>
+               <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+             </svg>
+             {{ product.localisation }}
+           </p>
+           <p class="product-seller">Vendeur: {{ product.utilisateur.nom || 'Inconnu' }}</p>
+           <div class="product-footer">
+             <span class="product-price">{{ formatPrice(product.prix) }}</span>
+             <span class="product-status" [class]="'status-' + (product.statut || 'APPROUVE').toLowerCase()">
+               {{ getStatusText(product.statut || 'APPROUVE') }}
+             </span>
+           </div>
+         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tous les produits Section -->
+<section class="products-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Tous les produits</h2>
+      <span class="section-count">{{ filteredProducts.length }} produit(s) trouvé(s)</span>
+    </div>
+
+    <div class="products-grid">
+      <div class="product-card" *ngFor="let product of filteredProducts">
+        <div class="product-badge vip-badge" *ngIf="product.estVip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor"/>
+          </svg>
+          VIP
+        </div>
+
+        <div class="product-image">
+           <img [src]="getMainPhotoUrl(product)" [alt]="product.titre" loading="lazy">
+           <div class="product-overlay">
+             <div class="view-count">
+               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                 <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="2"/>
+                 <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+               </svg>
+               {{ product.vues || 0 }}
+             </div>
+           </div>
+         </div>
+
+         <div class="product-info">
+           <h3 class="product-title">{{ product.titre }}</h3>
+           <p class="product-location">
+             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+               <path d="M21 10C21 17 12 23 12 23S3 17 3 10C3 5.029 7.029 1 12 1S21 5.029 21 10Z" stroke="currentColor" stroke-width="2"/>
+               <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+             </svg>
+             {{ product.localisation }}
+           </p>
+           <p class="product-seller">Vendeur: {{ product.utilisateur.nom || 'Inconnu' }}</p>
+           <div class="product-footer">
+             <span class="product-price">{{ formatPrice(product.prix) }}</span>
+             <span class="product-status" [class]="'status-' + (product.statut || 'APPROUVE').toLowerCase()">
+               {{ getStatusText(product.statut || 'APPROUVE') }}
+             </span>
+           </div>
+         </div>
+      </div>
+    </div>
+
+    <!-- Message si aucun produit trouvé -->
+    <div class="no-products" *ngIf="filteredProducts.length === 0">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+        <path d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>Aucun produit trouvé</h3>
+      <p>Essayez de modifier vos critères de recherche</p>
+    </div>
+  </div>
+</section>

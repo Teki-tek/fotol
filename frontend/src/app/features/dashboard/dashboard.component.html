@@ -1,0 +1,55 @@
+<div class="dashboard-container">
+  <h2>Bonjour, {{ stats.nom || 'Utilisateur' }} !</h2>
+  <div class="dashboard-stats">
+    <div class="stat-card">
+      <span>Annonces actives</span>
+      <strong>{{ stats.activeProducts || 0 }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>En attente</span>
+      <strong>{{ stats.pendingProducts || 0 }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Vues totales</span>
+      <strong>{{ stats.totalViews || 0 }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Taux d'approbation</span>
+      <strong>{{ stats.approvalRate || 0 }}%</strong>
+    </div>
+  </div>
+
+  <div class="dashboard-main">
+      <div class="dashboard-notifications">
+      <h3>Notifications</h3>
+      <div *ngFor="let notif of notifications" class="notification-card" [ngClass]="{ 'notif-success': notif.type === 'PRODUIT_VALIDE', 'notif-warning': notif.type === 'GENERALE', 'notif-expire': notif.type === 'PRODUIT_EXPIRE', 'notif-system': notif.type === 'GENERALE', 'notif-rejet': notif.type === 'PRODUIT_REJETE' }">
+        <span>{{ notif.message }}</span>
+        <small>{{ notif.dateCreation | date:'dd/MM/yyyy' }}</small>
+      </div>
+    </div>
+    <div class="dashboard-products">
+      <h3>Mes annonces</h3>
+        <div class="product-tabs">
+        <button>En attente ({{ getCountByStatut('EN_ATTENTE') }})</button>
+        <button>Approuvées ({{ getCountByStatut('VALIDE') }})</button>
+        <button>Rejetées ({{ getCountByStatut('REJETE') }})</button>
+  <button>Expirées ({{ getCountByStatut('EXPIRE') }})</button>
+      </div>
+      <div class="product-list">
+        <div *ngFor="let product of products" class="product-card">
+          <div class="product-title">{{ product.titre }}</div>
+          <div class="product-views">{{ product.vues }} vues</div>
+          <div class="product-price">{{ product.prix }}€</div>
+          <div class="product-status" [ngClass]="{
+            'status-attente': product.statut === 'EN_ATTENTE',
+            'status-approuve': product.statut === 'VALIDE',
+            'status-rejete': product.statut === 'REJETE',
+            'status-expire': product.statut === 'EXPIRE'
+          }">
+            {{ product.statut }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

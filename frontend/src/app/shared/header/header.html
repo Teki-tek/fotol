@@ -1,0 +1,103 @@
+<header class="header">
+  <div class="header-container">
+    <!-- Logo -->
+    <div class="logo">
+      <a routerLink="/" class="logo-link">
+        <h1>FOTOL JAY</h1>
+      </a>
+    </div>
+
+    <!-- Navigation principale -->
+    <nav class="main-nav" [class.open]="isMenuOpen">
+      <ul class="nav-list">
+        <li><a routerLink="/" class="nav-link" (click)="isMenuOpen = false">Accueil</a></li>
+        <li><a routerLink="/products" class="nav-link" (click)="isMenuOpen = false">Produits</a></li>
+
+        <!-- Menu utilisateur connecté -->
+        <ng-container *ngIf="isLoggedIn">
+          <li><a routerLink="/product/publish" class="nav-link" (click)="navigateToPublish()">Publier</a></li>
+          <li><a routerLink="/user/dashboard" class="nav-link" (click)="navigateToDashboard()">Tableau de bord</a></li>
+
+          <!-- Menu VIP -->
+          <li *ngIf="isVip()" class="vip-indicator">
+            <span class="vip-badge">VIP</span>
+          </li>
+
+          <!-- Menu modérateur/admin -->
+          <li *ngIf="isAdminOrModerator()">
+            <a routerLink="/moderation" class="nav-link moderation-link" (click)="navigateToModeration()">
+              Modération
+            </a>
+          </li>
+          <li *ngIf="isAdminOrModerator()">
+            <a routerLink="/notifications" class="nav-link" (click)="navigateToNotifications()">
+              Notifications
+            </a>
+          </li>
+        </ng-container>
+      </ul>
+    </nav>
+
+    <!-- Actions utilisateur -->
+    <div class="user-actions">
+      <ng-container *ngIf="!isLoggedIn">
+        <a routerLink="/auth/login" class="btn btn-outline">Connexion</a>
+        <a routerLink="/auth/register" class="btn btn-primary">Inscription</a>
+      </ng-container>
+
+      <ng-container *ngIf="isLoggedIn">
+        <!-- Menu utilisateur -->
+        <div class="user-menu">
+          <button class="user-menu-toggle" (click)="toggleMenu()">
+            <span class="user-name">{{ currentUser?.nom || 'Utilisateur' }}</span>
+            <span class="menu-icon" [class.rotated]="isMenuOpen">▼</span>
+          </button>
+
+          <div class="user-dropdown" [class.show]="isMenuOpen">
+            <div class="dropdown-header">
+              <strong>{{ currentUser?.nom }} {{ currentUser?.prenom }}</strong>
+              <span class="user-email">{{ currentUser?.email }}</span>
+              <span *ngIf="isVip()" class="vip-badge-dropdown">Utilisateur VIP</span>
+            </div>
+
+            <div class="dropdown-menu">
+              <a routerLink="/user/profile" class="dropdown-item" (click)="navigateToProfile()">
+                <span class="icon">👤</span>
+                Mon profil
+              </a>
+              <a routerLink="/user/dashboard" class="dropdown-item" (click)="navigateToDashboard()">
+                <span class="icon">📊</span>
+                Mes produits
+              </a>
+              <a routerLink="/notifications" class="dropdown-item" (click)="navigateToNotifications()">
+                <span class="icon">🔔</span>
+                Notifications
+              </a>
+
+              <ng-container *ngIf="isAdminOrModerator()">
+                <hr class="dropdown-divider">
+                <a routerLink="/moderation" class="dropdown-item moderation-item" (click)="navigateToModeration()">
+                  <span class="icon">🛡️</span>
+                  Modération
+                </a>
+              </ng-container>
+
+              <hr class="dropdown-divider">
+              <button class="dropdown-item logout-btn" (click)="logout()">
+                <span class="icon">🚪</span>
+                Se déconnecter
+              </button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- Menu mobile toggle -->
+    <button class="mobile-menu-toggle" (click)="toggleMenu()">
+      <span class="hamburger" [class.active]="isMenuOpen"></span>
+      <span class="hamburger" [class.active]="isMenuOpen"></span>
+      <span class="hamburger" [class.active]="isMenuOpen"></span>
+    </button>
+  </div>
+</header>

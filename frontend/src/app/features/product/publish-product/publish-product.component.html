@@ -1,0 +1,297 @@
+<div class="publish-container">
+  <div class="publish-header">
+    <h1 class="publish-title">Publier un produit</h1>
+    <p class="publish-subtitle">Partagez vos produits en toute transparence</p>
+  </div>
+
+  <!-- Indicateur d'étapes -->
+  <div class="steps-indicator">
+    <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+      <div class="step-number">1</div>
+      <span class="step-label">Informations</span>
+    </div>
+    <div class="step" [class.active]="currentStep >= 2" [class.completed]="currentStep > 2">
+      <div class="step-number">2</div>
+      <span class="step-label">Photos</span>
+    </div>
+    <div class="step" [class.active]="currentStep >= 3">
+      <div class="step-number">3</div>
+      <span class="step-label">Validation</span>
+    </div>
+  </div>
+
+  <form class="publish-form" (ngSubmit)="onSubmit()">
+    <!-- Étape 1: Informations du produit -->
+    <div class="form-step" *ngIf="currentStep === 1">
+      <div class="form-section">
+        <h2 class="section-title">Informations du produit</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="title" class="form-label">Titre de l'annonce *</label>
+            <input
+              type="text"
+              id="title"
+              class="form-input"
+              [(ngModel)]="productForm.titre"
+              name="titre"
+              placeholder="Ex: iPhone 12 Pro Max 256GB"
+              maxlength="100"
+              required
+            >
+            <div class="char-counter">{{ productForm.titre.length }}/100 caractères</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="description" class="form-label">Description *</label>
+            <textarea
+              id="description"
+              class="form-textarea"
+              [(ngModel)]="productForm.description"
+              name="description"
+              placeholder="Décrivez votre produit en détail (état, utilisation, accessoires inclus...)"
+              maxlength="1000"
+              rows="6"
+              required
+            ></textarea>
+            <div class="char-counter">{{ productForm.description.length }}/1000 caractères</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price" class="form-label">Prix *</label>
+            <input
+              type="number"
+              id="price"
+              class="form-input"
+              [(ngModel)]="productForm.prix"
+              name="price"
+              placeholder="Ex: 500€"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="location" class="form-label">Localisation *</label>
+            <input
+              type="text"
+              id="location"
+              class="form-input"
+              [(ngModel)]="productForm.localisation"
+              name="location"
+              placeholder="Ex: Paris 15ème"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="category" class="form-label">Catégorie *</label>
+            <select
+              id="category"
+              class="form-select"
+              [(ngModel)]="productForm.categorie"
+              name="category"
+              required
+            >
+              <option value="">Choisir une catégorie...</option>
+              <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="condition" class="form-label">État *</label>
+            <select
+              id="condition"
+              class="form-select"
+              [(ngModel)]="productForm.etat"
+              name="condition"
+              required
+            >
+              <option value="">Choisir un état...</option>
+              <option *ngFor="let condition of conditions" [value]="condition">{{ condition }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Étape 2: Photos du produit -->
+    <div class="form-step" *ngIf="currentStep === 2">
+      <div class="form-section">
+        <h2 class="section-title">Photos du produit *</h2>
+
+        <div class="photo-info">
+          <div class="info-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7V10C2 16 6 20.5 12 22C18 20.5 22 16 22 10V7L12 2Z" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <div>
+              <h3>Important : Les photos doivent être prises directement via l'appareil photo pour garantir l'authenticité. L'import depuis la galerie n'est pas autorisé.</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone de capture photo -->
+        <div class="camera-section">
+          <div class="camera-container" *ngIf="!showCamera">
+            <div class="camera-placeholder">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+                <path d="M23 19C23 19.5304 22.7893 20.0391 22.4142 20.4142C22.0391 20.7893 21.5304 21 21 21H5L9 17H15L19 19H21C21.5304 21 22.0391 20.7893 22.4142 20.4142C22.7893 20.0391 23 19.5304 23 19V5C23 4.46957 22.7893 4.21071 22.4142 4.08579C22.0391 3.96086 21.5304 4 21 4H13V2H21C22.1046 2 23 2.89543 23 4V19Z" stroke="currentColor" stroke-width="2"/>
+                <circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <h3>Aucune photo prise</h3>
+              <p>Cliquez sur "Démarrer la caméra" pour commencer</p>
+            </div>
+            <button type="button" class="camera-btn" (click)="startCamera()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M23 19C23 19.5304 22.7893 20.0391 22.4142 20.4142C22.0391 20.7893 21.5304 21 21 21H5L9 17H15L19 19H21C21.5304 21 22.0391 20.7893 22.4142 20.4142C22.7893 20.0391 23 19.5304 23 19V5C23 4.46957 22.7893 4.21071 22.4142 4.08579C22.0391 3.96086 21.5304 4 21 4H13V2H21C22.1046 2 23 2.89543 23 4V19Z" stroke="currentColor" stroke-width="2"/>
+                <circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              Démarrer la caméra
+            </button>
+          </div>
+
+          <!-- Interface caméra -->
+          <div class="camera-interface" *ngIf="showCamera">
+            <div class="camera-view">
+              <video id="camera-video" autoplay playsinline muted width="300" height="300"></video>
+              <div class="camera-overlay">
+                <button type="button" class="capture-btn" (click)="capturePhoto()">
+                  <div class="capture-ring"></div>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="camera-close" (click)="stopCamera()">Fermer</button>
+          </div>
+        </div>
+
+        <!-- Galerie de photos -->
+        <div class="photos-gallery" *ngIf="photos.length > 0">
+          <h3>Photos ajoutées ({{ photos.length }}/5)</h3>
+          <div class="photos-grid">
+            <div class="photo-item" *ngFor="let photo of photos; let i = index">
+              <img [src]="photo" [alt]="'Photo ' + (i + 1)">
+              <button type="button" class="photo-remove" (click)="removePhoto(i)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <polyline points="3,6 5,6 21,6" stroke="currentColor" stroke-width="2"/>
+                  <path d="m19,6v14a2,2 0 0,1-2,2H7a2,2 0 0,1-2-2V6m3,0V4a2,2 0 0,1,2-2h4a2,2 0 0,1,2,2v2" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </button>
+              <div class="photo-label">
+                {{ i === 0 ? 'Photo principale' : 'Photo ' + (i + 1) }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conseils photos -->
+        <div class="photo-tips">
+          <h4>Conseils pour de bonnes photos :</h4>
+          <ul>
+            <li>• Maximum 5 photos par annonce</li>
+            <li>• La première photo sera utilisée comme image principale</li>
+            <li>• Prenez des photos claires et bien éclairées</li>
+            <li>• Montrez tous les angles importants du produit</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Étape 3: Validation et options VIP -->
+    <div class="form-step" *ngIf="currentStep === 3">
+      <div class="form-section">
+        <h2 class="section-title">Validation et options</h2>
+
+        <!-- Résumé du produit -->
+        <div class="product-summary">
+          <h3>Résumé de votre annonce</h3>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <strong>Titre :</strong> {{ productForm.titre }}
+            </div>
+            <div class="summary-item">
+              <strong>Prix :</strong> {{ formatPrice() }}€
+            </div>
+            <div class="summary-item">
+              <strong>Catégorie :</strong> {{ productForm.categorie }}
+            </div>
+            <div class="summary-item">
+              <strong>État :</strong> {{ productForm.etat }}
+            </div>
+            <div class="summary-item">
+              <strong>Localisation :</strong> {{ productForm.localisation }}
+            </div>
+            <div class="summary-item">
+              <strong>Photos :</strong> {{ photos.length }} ajoutée(s)
+            </div>
+          </div>
+        </div>
+
+        <!-- Option VIP -->
+        <div class="vip-option">
+          <label class="vip-checkbox">
+            <input
+              type="checkbox"
+              [(ngModel)]="productForm.estVip"
+              name="isVip"
+              class="checkbox-input"
+            >
+            <span class="checkbox-custom"></span>
+            <div class="vip-info">
+              <div class="vip-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor"/>
+                </svg>
+                <h3>Rendre cette annonce VIP (+5€)</h3>
+              </div>
+              <p>Votre annonce sera mise en avant et aura plus de visibilité</p>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="form-navigation">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        *ngIf="currentStep > 1"
+        (click)="previousStep()"
+      >
+        Précédent
+      </button>
+
+      <div class="spacer" *ngIf="currentStep > 1"></div>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        *ngIf="currentStep < 3"
+        (click)="nextStep()"
+      >
+        Suivant
+      </button>
+
+      <button
+        type="submit"
+        class="btn btn-success"
+        *ngIf="currentStep === 3"
+        [disabled]="isSubmitting"
+      >
+        <span *ngIf="!isSubmitting">Publier l'annonce</span>
+        <span *ngIf="isSubmitting" class="loading-spinner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" stroke-dasharray="8 8"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </form>
+</div>

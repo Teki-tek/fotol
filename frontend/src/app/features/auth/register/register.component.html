@@ -1,0 +1,129 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <!-- En-tête -->
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg width="48" height="48" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="8" fill="#D4A574"/>
+          <path d="M20 8L32 16V32H8V16L20 8Z" fill="white"/>
+          <circle cx="20" cy="20" r="4" fill="#D4A574"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Rejoindre FOTOL JAY</h1>
+      <p class="auth-subtitle">Créez votre compte pour commencer à vendre</p>
+    </div>
+
+    <!-- Formulaire -->
+    <form class="auth-form" (ngSubmit)="onSubmit()">
+      <!-- Nom complet -->
+      <div class="form-group">
+        <label for="fullName" class="form-label">Nom complet</label>
+        <input
+          type="text"
+          id="fullName"
+          class="form-input"
+          [(ngModel)]="registerData.nom"
+          name="nom"
+          placeholder="Votre nom complet"
+          required
+        >
+      </div>
+
+        <!-- Prénom -->
+        <div class="form-group">
+          <label for="prenom" class="form-label">Prénom</label>
+          <input
+            type="text"
+            id="prenom"
+            class="form-input"
+            [(ngModel)]="registerData.prenom"
+            name="prenom"
+            placeholder="Votre prénom"
+            required
+          >
+        </div>
+
+          <!-- Téléphone -->
+          <div class="form-group">
+            <label for="telephone" class="form-label">Téléphone</label>
+            <input
+              type="text"
+              id="telephone"
+              class="form-input"
+              [(ngModel)]="registerData.telephone"
+              name="telephone"
+              placeholder="Ex: 77 123 45 67"
+              required
+            >
+          </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input
+          type="email"
+          id="email"
+          class="form-input"
+          [(ngModel)]="registerData.email"
+          name="email"
+          placeholder="votre@email.com"
+          required
+        >
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="form-group">
+        <label for="password" class="form-label">Mot de passe</label>
+        <div class="password-input-wrapper">
+          <input
+            type="password"
+            id="password"
+            class="form-input"
+            [(ngModel)]="registerData.motDePasse"
+            name="motDePasse"
+            placeholder="Majuscule, minuscule et chiffre requis"
+            required
+          >
+        </div>
+      </div>
+
+    
+      <!-- Message d'erreur -->
+      <div class="error-message" *ngIf="errorMessage">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/>
+          <line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <ng-container *ngIf="errorMessage.includes('|')">
+          <ul>
+            <li *ngFor="let err of errorMessage.split('|')">{{ err.trim() }}</li>
+          </ul>
+        </ng-container>
+        <ng-container *ngIf="!errorMessage.includes('|')">
+          {{ errorMessage }}
+        </ng-container>
+      </div>
+
+      <!-- Bouton d'inscription -->
+      <button type="submit" class="auth-btn" [disabled]="isLoading">
+        <span *ngIf="!isLoading">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M16 21V19C16 17.9 15.1 17 14 17H10C8.9 17 8 17.9 8 19V21M16 7C16 9.20914 14.2091 11 12 11C9.79086 11 8 9.20914 8 7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7ZM2 21H22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Créer mon compte
+        </span>
+        <span *ngIf="isLoading" class="loading-spinner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" stroke-dasharray="8 8"/>
+          </svg>
+        </span>
+      </button>
+
+      <!-- Lien vers connexion -->
+      <div class="auth-links">
+        <p>Déjà un compte ? <a href="#" class="auth-link" (click)="navigateToLogin()">Se connecter</a></p>
+      </div>
+    </form>
+  </div>
+</div>

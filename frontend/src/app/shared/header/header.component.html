@@ -1,0 +1,103 @@
+<header class="header">
+  <div class="header-container">
+    <!-- Logo et titre -->
+    <div class="header-left" (click)="navigateToHome()">
+      <div class="logo">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="8" fill="#D4A574"/>
+          <path d="M20 8L32 16V32H8V16L20 8Z" fill="white"/>
+          <circle cx="20" cy="20" r="4" fill="#D4A574"/>
+        </svg>
+      </div>
+      <h1 class="app-title">FOTOL JAY</h1>
+    </div>
+
+    <!-- Navigation principale -->
+    <nav class="header-nav" *ngIf="isLoggedIn">
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a routerLink="/product/publish" class="nav-link" (click)="navigateToPublish()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L16 13.5L11 19L7 15L8.5 13.5Z" fill="currentColor"/>
+            </svg>
+            Publier
+          </a>
+        </li>
+        <li class="nav-item" *ngIf="isAdmin()">
+          <a routerLink="/moderation/dashboard" class="nav-link" (click)="navigateToModeration()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7V10C2 16 6 20.5 12 22C18 20.5 22 16 22 10V7L12 2ZM12 4.19L18.21 7.69L12 11.82L5.79 7.69L12 4.19ZM4 9.1L10 12.9V20.1C6.41 18.5 4 15.5 4 10V9.1ZM14 20.1V12.9L20 9.1V10C20 15.5 17.59 18.5 14 20.1Z" fill="currentColor"/>
+            </svg>
+            Modération
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Actions utilisateur -->
+    <div class="header-right">
+      <div class="user-actions">
+        <a routerLink="/" class="home-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M10 20V14H14V20H19V12H22L12 3L2 12H5V20H10Z" fill="currentColor"/>
+          </svg>
+          Accueil
+        </a>
+
+  <ng-container *ngIf="!isLoggedIn()">
+          <a routerLink="/auth/login" class="login-link" (click)="navigateToLogin()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M16 7C16 9.20914 14.2091 11 12 11C9.79086 11 8 9.20914 8 7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7ZM12 13C8.13401 13 5 16.134 5 20H19C19 16.134 15.866 13 12 13Z" fill="currentColor"/>
+            </svg>
+            Connexion
+          </a>
+          <a routerLink="/auth/register" class="register-btn" (click)="navigateToRegister()">
+            S'inscrire
+          </a>
+        </ng-container>
+
+        <ng-container *ngIf="isLoggedIn()">
+          <div class="user-menu">
+            <span class="user-name">Bonjour, {{getUserName()}} !</span>
+            <div class="user-dropdown">
+              <button class="dropdown-toggle" [class.vip]="isVip()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" fill="currentColor"/>
+                  <path d="M12.0002 14.5C7.69022 14.5 2.00022 16.29 2.00022 20.5V22H22.0002V20.5C22.0002 16.29 16.3102 14.5 12.0002 14.5Z" fill="currentColor"/>
+                </svg>
+                Mon Compte
+              </button>
+              <div class="dropdown-menu">
+                <a routerLink="/user/profile" (click)="navigateToProfile()" class="dropdown-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" fill="currentColor"/>
+                    <path d="M12.0002 14.5C7.69022 14.5 2.00022 16.29 2.00022 20.5V22H22.0002V20.5C22.0002 16.29 16.3102 14.5 12.0002 14.5Z" fill="currentColor"/>
+                  </svg>
+                  Profil
+                </a>
+                <a routerLink="/user/products" class="dropdown-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19Z" fill="currentColor"/>
+                  </svg>
+                  Mes annonces
+                </a>
+                <a routerLink="/notifications" class="dropdown-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M7 18V11C7 7.9 9.03 5.17 12 4.84C12.63 4.71 13.28 4.71 13.91 4.84C16.97 5.17 19 7.9 19 11V18H7ZM12 6C10.34 6 9 7.34 9 9V12H15V9C15 7.34 13.66 6 12 6Z" fill="currentColor"/>
+                  </svg>
+                  Notifications
+                </a>
+                <button class="dropdown-item logout-btn" (click)="logout()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.59L17 17L22 12L17 7ZM4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z" fill="currentColor"/>
+                  </svg>
+                  Déconnexion
+                </button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</header>

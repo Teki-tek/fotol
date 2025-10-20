@@ -1,0 +1,145 @@
+<div class="notifications-container">
+  <div class="notifications-header">
+    <h1>🔔 Centre de Notifications</h1>
+    <p class="notifications-subtitle">Restez informé de l'activité de vos produits</p>
+  </div>
+
+  <!-- Messages d'alerte -->
+  <div *ngIf="error" class="alert alert-error">
+    <span class="alert-icon">❌</span>
+    {{ error }}
+  </div>
+
+  <div *ngIf="success" class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    {{ success }}
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📨</div>
+        <div class="stat-info">
+          <div class="stat-number">{{ notifications.length }}</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">🔴</div>
+        <div class="stat-info">
+          <div class="stat-number">{{ getUnreadCount() }}</div>
+          <div class="stat-label">Non lues</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">⏰</div>
+          <div class="stat-info">
+          <div class="stat-number">{{ getCountByType('PRODUIT_EXPIRE') }}</div>
+          <div class="stat-label">Expirations</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+          <div class="stat-info">
+          <div class="stat-number">{{ getCountByType('PRODUIT_VALIDE') }}</div>
+          <div class="stat-label">Validations</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions-section">
+    <button class="btn btn-primary" (click)="markAllAsRead()" [disabled]="getUnreadCount() === 0">
+      ✅ Tout marquer comme lu
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-section">
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label for="typeFilter">Type de notification :</label>
+        <select
+          id="typeFilter"
+          [(ngModel)]="selectedType"
+          (change)="onTypeFilterChange()"
+          class="filter-select">
+          <option *ngFor="let type of notificationTypes" [value]="type.value">
+            {{ type.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            [(ngModel)]="showOnlyUnread"
+            (change)="onUnreadFilterChange()">
+          Afficher seulement les non lues
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement des notifications...</p>
+  </div>
+
+  <!-- Liste des notifications -->
+  <div *ngIf="!loading" class="notifications-section">
+    <div *ngIf="filteredNotifications.length === 0" class="no-notifications">
+      <div class="no-notifications-icon">📭</div>
+      <h3>Aucune notification</h3>
+      <p>Vous n'avez aucune notification {{ selectedType ? 'de ce type' : '' }}.</p>
+    </div>
+
+    <div *ngIf="filteredNotifications.length > 0" class="notifications-list">
+      <div *ngFor="let notification of filteredNotifications"
+           class="notification-item"
+           [class.unread]="!notification.estLue"
+           [class]="getNotificationClass(notification.type)">
+
+        <div class="notification-icon">
+          {{ getNotificationIcon(notification.type) }}
+        </div>
+
+        <div class="notification-content">
+          <div class="notification-header">
+            <h3 class="notification-title">{{ notification.titre }}</h3>
+            <div class="notification-actions">
+              <button class="btn-icon" (click)="markAsRead(notification)" *ngIf="!notification.estLue"
+                      title="Marquer comme lu">
+                ✅
+              </button>
+              <button class="btn-icon" (click)="deleteNotification(notification)"
+                      title="Supprimer">
+                🗑️
+              </button>
+            </div>
+          </div>
+
+          <p class="notification-message">{{ notification.message }}</p>
+
+          <div class="notification-footer">
+            <span class="notification-time">{{ getRelativeTime(notification.dateCreation) }}</span>
+            <span class="notification-type" [class]="getNotificationClass(notification.type)">
+              {{ notification.type.replace('_', ' ').toLowerCase() }}
+            </span>
+          </div>
+        </div>
+
+        <div class="notification-status" *ngIf="!notification.estLue">
+          <span class="unread-dot"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
